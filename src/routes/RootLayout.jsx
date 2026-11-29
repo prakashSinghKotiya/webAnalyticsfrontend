@@ -12,6 +12,23 @@ function ScrollToTop() {
   return null;
 }
 
+function AppNoIndexMeta() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    let robotsEl = document.querySelector('meta[name="robots"]');
+    if (!robotsEl) {
+      robotsEl = document.createElement('meta');
+      robotsEl.setAttribute('name', 'robots');
+      document.head.appendChild(robotsEl);
+    }
+    robotsEl.setAttribute('content', 'noindex, nofollow, noarchive');
+    document.querySelector('link[rel="canonical"]')?.remove();
+    document.querySelectorAll('script[type="application/ld+json"]').forEach((s) => s.remove());
+  }, [pathname]);
+  return null;
+}
+
 /**
  * RootLayout — wraps every route:
  *  providers → error boundary → suspense → outlet
@@ -25,6 +42,7 @@ export default function RootLayout() {
     <AppProviders>
       <ErrorBoundary>
         <ScrollToTop />
+        <AppNoIndexMeta />
         <Suspense fallback={<FullScreenLoader label="Loading module…" />}>
           <Outlet />
         </Suspense>

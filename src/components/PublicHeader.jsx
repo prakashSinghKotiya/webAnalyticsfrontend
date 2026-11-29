@@ -32,7 +32,7 @@ const SERVICES_LINKS = [
   {
     name: 'Global TTFB Test',
     to: '/ttfb-test',
-    badge: '35+ Nodes',
+    badge: 'Multi-Region',
     tone: 'cyan',
     desc: 'First byte server response time & edge latency',
     icon: (

@@ -31,6 +31,7 @@ import RedirectResultSection from '../Redirects/components/RedirectResultSection
 import ResultPanel from '../TTFB/components/ResultPanel';
 import { getRouteMetadata } from '../../seo/routes';
 import Logo from '../../components/Logo';
+import Footer from '../../components/Footer';
 
 const TOOL_CONFIG = {
   ttfb: {
@@ -541,21 +542,6 @@ export default function DemoAnalyzerPage({ kind: initialKind = 'ttfb' }) {
     return unsubscribe;
   }, []);
 
-  const handleSelectTool = useCallback(
-    (toolId) => {
-      if (phase === 'running') return;
-      setActiveTool(toolId);
-      setResult(null);
-      setError('');
-      lastParamUrlRef.current = '';
-      autoRanUrlRef.current = null;
-      const targetRoute = TOOL_CONFIG[toolId]?.demoRoute || `/${toolId}`;
-      // Task 2: Reset URL parameters on tool switch. The URL only contains the clean base route.
-      navigate(targetRoute, { replace: true });
-    },
-    [navigate, phase],
-  );
-
   const runDemo = useCallback(
     async (eventOrTarget) => {
       if (eventOrTarget && typeof eventOrTarget.preventDefault === 'function') {
@@ -995,7 +981,7 @@ export default function DemoAnalyzerPage({ kind: initialKind = 'ttfb' }) {
   }, [hasHydrated, phase, loading, isAuthenticated, quota.isLimited, getInitialUrlParam, searchParams, activeTool, navigate, runDemo]);
 
   const currentTool = TOOL_CONFIG[activeTool] || TOOL_CONFIG.ttfb;
-  const seoData = getRouteMetadata(`/tools/${activeTool}`);
+  const seoData = getRouteMetadata(currentTool.demoRoute);
   const isRunning = phase === 'running';
 
   const formatResetTime = (isoString) => {
@@ -1009,8 +995,9 @@ export default function DemoAnalyzerPage({ kind: initialKind = 'ttfb' }) {
   };
 
   return (
-    <main className="min-h-screen bg-[var(--bg)] px-3.5 py-6 text-[var(--text)] sm:px-6 sm:py-8 lg:px-8">
-      <div className="mx-auto w-full max-w-4xl">
+    <div className="flex min-h-screen flex-col bg-[var(--bg)] text-[var(--text)]">
+      <main className="flex-1 px-3.5 py-6 sm:px-6 sm:py-8 lg:px-8">
+        <div className="mx-auto w-full max-w-4xl">
         {/* Header */}
         <header className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-4 sm:mb-8">
           <Logo to={ROUTES.PUBLIC_HOME} />
@@ -1069,16 +1056,26 @@ export default function DemoAnalyzerPage({ kind: initialKind = 'ttfb' }) {
           </div>
         </header>
 
-        {/* Tool Switcher Tabs */}
+        {/* Tool Switcher Tabs (Crawlable Links) */}
         <nav aria-label="Diagnostic tools" className="-mx-3.5 sm:mx-0 px-3.5 sm:px-0 mb-6 flex gap-2 overflow-x-auto pb-2 scrollbar-none">
           {Object.values(TOOL_CONFIG).map((tool) => {
             const isActive = activeTool === tool.id;
             return (
-              <button
+              <Link
                 key={tool.id}
-                type="button"
-                disabled={isRunning}
-                onClick={() => handleSelectTool(tool.id)}
+                to={tool.demoRoute}
+                aria-current={isActive ? 'page' : undefined}
+                onClick={(e) => {
+                  if (isRunning) {
+                    e.preventDefault();
+                    return;
+                  }
+                  setActiveTool(tool.id);
+                  setResult(null);
+                  setError('');
+                  lastParamUrlRef.current = '';
+                  autoRanUrlRef.current = null;
+                }}
                 className={`inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-bold transition ${
                   isActive
                     ? 'border-[var(--cyan)] bg-[var(--cyan-dim)] text-[var(--cyan)] shadow-sm'
@@ -1087,7 +1084,7 @@ export default function DemoAnalyzerPage({ kind: initialKind = 'ttfb' }) {
               >
                 {tool.icon}
                 <span>{tool.label}</span>
-              </button>
+              </Link>
             );
           })}
         </nav>
@@ -1116,7 +1113,7 @@ export default function DemoAnalyzerPage({ kind: initialKind = 'ttfb' }) {
                     {quota.nextAvailableAt ? (
                       <span> Your quota resets at <strong className="text-[var(--text)]">{formatResetTime(quota.nextAvailableAt)}</strong>.</span>
                     ) : (
-                      <span> Sign in.</span>
+                      <span> Sign in to unlock 15 daily tool tests and free uptime monitoring.</span>
                     )}
                   </p>
                 </div>
@@ -1331,9 +1328,9 @@ export default function DemoAnalyzerPage({ kind: initialKind = 'ttfb' }) {
         {seoData?.explanation && (
           <section className="mt-8 sm:mt-10 rounded-2xl sm:rounded-3xl border border-[var(--border-mid)] bg-[var(--surface)] p-5 sm:p-8 shadow-[var(--shadow-card)]">
             <div className="flex items-center gap-2 font-['JetBrains_Mono',monospace] text-xs font-bold uppercase tracking-wider text-[var(--cyan)]">
-              <span>Knowledge Base</span>
+              <span>MonitorMyHost Guide</span>
               <span>•</span>
-              <span>Technical Guide</span>
+              <span>Technical Reference</span>
             </div>
             <h2 className="mt-2 font-['Outfit',sans-serif] text-lg sm:text-2xl font-bold tracking-tight text-[var(--text)]">
               Understanding {currentTool.title}
@@ -1342,10 +1339,44 @@ export default function DemoAnalyzerPage({ kind: initialKind = 'ttfb' }) {
               {seoData.explanation.overview}
             </p>
 
+            {/* Step-by-Step How to Use */}
+            {Array.isArray(seoData.explanation.howItWorks) && seoData.explanation.howItWorks.length > 0 && (
+              <div className="mt-6 border-t border-[var(--border)] pt-6">
+                <h3 className="font-['Outfit',sans-serif] text-base sm:text-lg font-bold text-[var(--text)]">
+                  {seoData.explanation.howItWorksTitle || `How to Use ${currentTool.title}`}
+                </h3>
+                <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  {seoData.explanation.howItWorks.map((step, idx) => (
+                    <div key={idx} className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)] p-4">
+                      <h4 className="font-['Outfit',sans-serif] text-sm font-bold text-[var(--text)]">{step.title}</h4>
+                      <p className="mt-1.5 text-xs leading-relaxed text-[var(--muted-2)]">{step.detail}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Deep Technical Breakdown */}
+            {Array.isArray(seoData.explanation.breakdownItems) && seoData.explanation.breakdownItems.length > 0 && (
+              <div className="mt-6 border-t border-[var(--border)] pt-6">
+                <h3 className="font-['Outfit',sans-serif] text-base sm:text-lg font-bold text-[var(--text)]">
+                  {seoData.explanation.breakdownTitle || 'Technical Breakdown & Interpretation'}
+                </h3>
+                <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {seoData.explanation.breakdownItems.map((item, idx) => (
+                    <div key={idx} className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/70 p-4">
+                      <h4 className="font-['Outfit',sans-serif] text-sm font-bold text-[var(--cyan)]">{item.name}</h4>
+                      <p className="mt-1.5 text-xs leading-relaxed text-[var(--muted-2)]">{item.detail}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {/* Importance Points */}
-            <div className="mt-6">
+            <div className="mt-6 border-t border-[var(--border)] pt-6">
               <h3 className="font-['JetBrains_Mono',monospace] text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">
-                Why This Metric Matters for SEO &amp; Experience
+                Why This Metric Matters for SEO &amp; User Experience
               </h3>
               <ul className="mt-3 space-y-2.5">
                 {seoData.explanation.importance.map((point, idx) => (
@@ -1370,6 +1401,29 @@ export default function DemoAnalyzerPage({ kind: initialKind = 'ttfb' }) {
                       <p className="mt-1 font-['Outfit',sans-serif] text-base font-extrabold text-[var(--text)]">{bm.range}</p>
                       <p className="mt-1 text-xs text-[var(--muted-2)]">{bm.note}</p>
                     </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Contextual Internal Links to Related Tools */}
+            {Array.isArray(seoData.explanation.relatedTools) && seoData.explanation.relatedTools.length > 0 && (
+              <div className="mt-8 border-t border-[var(--border)] pt-6">
+                <h3 className="font-['Outfit',sans-serif] text-base sm:text-lg font-bold text-[var(--text)]">
+                  Related MonitorMyHost Diagnostic Tools
+                </h3>
+                <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  {seoData.explanation.relatedTools.map((rel) => (
+                    <Link
+                      key={rel.to}
+                      to={rel.to}
+                      className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)] p-4 transition hover:border-[var(--cyan)]"
+                    >
+                      <span className="font-['Outfit',sans-serif] text-sm font-bold text-[var(--cyan)]">
+                        {rel.label} →
+                      </span>
+                      <p className="mt-1.5 text-xs leading-relaxed text-[var(--muted-2)]">{rel.desc}</p>
+                    </Link>
                   ))}
                 </div>
               </div>
@@ -1419,7 +1473,7 @@ export default function DemoAnalyzerPage({ kind: initialKind = 'ttfb' }) {
 
             {/* Headline */}
             <h2 className="mt-3 font-['Outfit',sans-serif] text-base sm:text-xl font-bold tracking-tight text-[var(--text)]">
-              To get full analytics results and responses, log in first to get full access to reports
+              Unlock Full Diagnostic Reports, Raw Headers &amp; Uptime Monitoring
             </h2>
 
             {/* Subtitle */}
@@ -1487,8 +1541,10 @@ export default function DemoAnalyzerPage({ kind: initialKind = 'ttfb' }) {
             </div>
           </div>
         </div>
-      </div>
-    </main>
+        </div>
+      </main>
+      <Footer />
+    </div>
   );
 }
 

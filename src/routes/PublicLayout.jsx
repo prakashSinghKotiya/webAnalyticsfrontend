@@ -76,9 +76,12 @@ function SEOHead() {
       return;
     }
 
-    // Clean up any robots noindex meta if navigating away from a 404 page
-    const robotsEl = document.querySelector('meta[name="robots"]');
-    if (robotsEl) robotsEl.remove();
+    // Ensure indexable robots directive on valid public pages
+    updateMeta(
+      'name',
+      'robots',
+      metadata.robots || 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1',
+    );
 
     // Document Title
     document.title = metadata.title;
@@ -89,6 +92,7 @@ function SEOHead() {
     if (metadata.canonical) updateLink('canonical', metadata.canonical);
 
     // Open Graph / Facebook / LinkedIn
+    updateMeta('property', 'og:locale', 'en_US');
     updateMeta('property', 'og:title', metadata.ogTitle || metadata.title);
     updateMeta('property', 'og:description', metadata.description);
     if (metadata.canonical) updateMeta('property', 'og:url', metadata.canonical);

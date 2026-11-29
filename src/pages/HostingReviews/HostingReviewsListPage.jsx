@@ -375,8 +375,25 @@ export default function HostingReviewsListPage() {
             </h1>
 
             <p className="mt-4 max-w-2xl mx-auto text-sm sm:text-base leading-relaxed text-[var(--muted-2)]">
-              Stop guessing server performance from marketing claims. MonitorMyHost publishes independent web hosting reviews backed by continuous 24/7 uptime monitoring,synthetic speed tests, and real edge latency data.
+              Stop guessing server performance from marketing claims. MonitorMyHost publishes independent web hosting reviews backed by continuous 24/7 uptime monitoring, synthetic speed tests, and real edge latency data.
             </p>
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-3 text-xs">
+              <Link to="/ttfb-test" className="font-semibold text-[var(--cyan)] hover:underline">
+                Free TTFB Test
+              </Link>
+              <span aria-hidden="true" className="text-[var(--border-mid)]">·</span>
+              <Link to="/fullsite-report" className="font-semibold text-[var(--cyan)] hover:underline">
+                Website Speed &amp; Core Web Vitals
+              </Link>
+              <span aria-hidden="true" className="text-[var(--border-mid)]">·</span>
+              <Link to="/dns-checker" className="font-semibold text-[var(--cyan)] hover:underline">
+                DNS Checker
+              </Link>
+              <span aria-hidden="true" className="text-[var(--border-mid)]">·</span>
+              <Link to="/whois-lookup" className="font-semibold text-[var(--cyan)] hover:underline">
+                WHOIS Lookup
+              </Link>
+            </div>
           </div>
         </section>
 

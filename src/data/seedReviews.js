@@ -599,24 +599,46 @@ export const SEED_REVIEWS_MAP = {
 SEED_REVIEWS_MAP["hostinger-review"] = SEED_REVIEWS_MAP["as-hostinger-hostinger-review"];
 SEED_REVIEWS_MAP["microsoft-review"] = SEED_REVIEWS_MAP["microsoft-corp-msn-as-block-microsoft-review"];
 
-const API_ENDPOINTS = [
-  'http://localhost:5000',
-  'https://api.monitormyhost.com',
-];
+function getApiEndpoints() {
+  const customBase =
+    globalThis?.process?.env?.PRERENDER_API_BASE
+      ? globalThis.process.env.PRERENDER_API_BASE.trim().replace(/\/+$/, '')
+      : '';
+
+  return Array.from(
+    new Set([
+      ...(customBase ? [customBase] : []),
+      'http://127.0.0.1:5000',
+      'http://localhost:5000',
+      'https://api.monitormyhost.com',
+    ]),
+  );
+}
 
 /**
- * Fetch published reviews list with automatic localhost -> production -> seed fallback.
+ * Fetch published reviews list with automatic custom/localhost -> production -> seed fallback.
+ * @param {number} [timeoutMs=3000]
+ * @param {{ bustCache?: boolean, allowEmpty?: boolean }} [options]
  */
-export async function fetchPublishedReviews(timeoutMs = 3000) {
-  for (const base of API_ENDPOINTS) {
+export async function fetchPublishedReviews(timeoutMs = 3000, options = {}) {
+  const { bustCache = false, allowEmpty = false } = options || {};
+  const cacheParam = bustCache ? `&_t=${Date.now()}` : '';
+  const fetchOpts = bustCache
+    ? { cache: 'no-store', headers: { 'Cache-Control': 'no-cache' } }
+    : {};
+
+  for (const base of getApiEndpoints()) {
     try {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), timeoutMs);
-      const res = await fetch(`${base}/review?limit=100`, { signal: controller.signal });
+      const res = await fetch(`${base}/review?limit=100${cacheParam}`, {
+        ...fetchOpts,
+        signal: controller.signal,
+      });
       clearTimeout(timer);
       if (res.ok) {
         const json = await res.json();
-        if (json.success && Array.isArray(json.data) && json.data.length > 0) {
+        if (json.success && Array.isArray(json.data) && (allowEmpty || json.data.length > 0)) {
           return {
             success: true,
             data: json.data,
@@ -653,15 +675,27 @@ export async function fetchPublishedReviews(timeoutMs = 3000) {
 }
 
 /**
- * Fetch a single published review by slug with automatic localhost -> production -> seed fallback.
+ * Fetch a single published review by slug with automatic custom/localhost -> production -> seed fallback.
+ * @param {string} slug
+ * @param {number} [timeoutMs=3000]
+ * @param {{ bustCache?: boolean }} [options]
  */
-export async function fetchReviewBySlug(slug, timeoutMs = 3000) {
+export async function fetchReviewBySlug(slug, timeoutMs = 3000, options = {}) {
+  const { bustCache = false } = options || {};
   const cleanSlug = encodeURIComponent(String(slug).trim());
-  for (const base of API_ENDPOINTS) {
+  const cacheParam = bustCache ? `?_t=${Date.now()}` : '';
+  const fetchOpts = bustCache
+    ? { cache: 'no-store', headers: { 'Cache-Control': 'no-cache' } }
+    : {};
+
+  for (const base of getApiEndpoints()) {
     try {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), timeoutMs);
-      const res = await fetch(`${base}/review/${cleanSlug}`, { signal: controller.signal });
+      const res = await fetch(`${base}/review/${cleanSlug}${cacheParam}`, {
+        ...fetchOpts,
+        signal: controller.signal,
+      });
       clearTimeout(timer);
       if (res.ok) {
         const json = await res.json();

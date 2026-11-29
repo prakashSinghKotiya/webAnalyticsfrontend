@@ -140,7 +140,7 @@ const MOBILE_DEMO_SERVICES = [
     name: "Global TTFB Test",
     path: "/ttfb-test",
     icon: "zap",
-    badge: "35+ Nodes",
+    badge: "Multi-Region",
     tone: "cyan",
     desc: "First byte server response time & edge latency",
   },
@@ -307,6 +307,12 @@ function Navbar() {
               className="text-sm font-semibold text-[var(--muted-2)] transition hover:text-[var(--cyan)]"
             >
               Reviews
+            </Link>
+            <Link
+              to={ROUTES.ABOUT}
+              className="text-sm font-medium text-[var(--muted-2)] transition hover:text-[var(--text)]"
+            >
+              About
             </Link>
           </div>
           <div className="flex items-center gap-1.5 sm:gap-3">
@@ -608,15 +614,14 @@ function Hero() {
           <h1
             className={`${display} mt-7 text-[clamp(36px,5.4vw,68px)] font-extrabold leading-[1.05] tracking-[-.03em]`}
           >
-            Analyze Your Website
+            MonitorMyHost
             <br />
             <span className="bg-linear-to-r from-[var(--cyan)] to-[var(--green)] bg-clip-text text-transparent">
-              Speed, TTFB &amp; Global Uptime
+              Free Website Uptime Monitor &amp; TTFB Speed Test
             </span>
           </h1>
           <p className="mt-6 max-w-lg text-base leading-7 text-[var(--muted-2)] sm:text-lg">
-            Global TTFB testing, uptime monitoring, Core Web Vitals, SEO audits
-            — everything you need to keep your site fast.
+            MonitorMyHost is a free website uptime monitor and performance diagnostics platform. Track downtime with HTTP alerts, run a free TTFB test across global regions, audit Core Web Vitals with Google Lighthouse, and inspect DNS, redirects, and WHOIS records.
           </p>
           <form
             onSubmit={analyze}
@@ -916,67 +921,73 @@ const tools = [
     name: "Global TTFB Test",
     icon: "globe",
     tone: "cyan",
-    badge: "35 LOCATIONS",
+    badge: "MULTI-REGION",
     description:
-      "Measure Time to First Byte from 35+ worldwide nodes. Detect CDN cache status, regional latency, and server bottlenecks.",
+      "Measure Time to First Byte (TTFB) from global probe nodes. Detect slow origin servers, DNS/TLS handshake delays, and regional latency.",
     Preview: TTFBPreview,
     authRoute: ROUTES.TTFB,
     demoRoute: ROUTES.TOOLS_TTFB,
+    ctaText: "Run Free TTFB Test",
   },
   {
-    name: "Uptime Monitoring",
+    name: "Website Uptime Monitor",
     icon: "activity",
     tone: "green",
-    badge: "60s INTERVALS",
+    badge: "FREE MONITORING",
     description:
-      "24/7 monitoring with instant alerts via email, Slack, or webhook. Track trends and catch downtime before users notice.",
+      "24/7 HTTP website uptime monitoring with downtime detection and alerts via email, Slack, or webhook. Track availability and response-time history.",
     Preview: UptimePreview,
     authRoute: ROUTES.UPTIME,
     demoRoute: ROUTES.LOGIN,
+    ctaText: "Start Free Uptime Monitor",
   },
   {
-    name: "FullSite Report",
+    name: "Website Speed & Core Web Vitals",
     icon: "chart",
     tone: "orange",
-    badge: "FULL AUDIT",
+    badge: "LIGHTHOUSE AUDIT",
     description:
-      "SEO audit, Core Web Vitals, accessibility check, and prioritized recommendations in a single shareable report.",
+      "Free Google Lighthouse performance, SEO, and Core Web Vitals checker (LCP, CLS, TBT, FCP) for mobile and desktop profiles.",
     Preview: SEOPreview,
     authRoute: ROUTES.LIGHTHOUSE,
     demoRoute: ROUTES.TOOLS_LIGHTHOUSE,
+    ctaText: "Run Website Speed Test",
   },
   {
-    name: "WHOIS Lookup",
+    name: "Free WHOIS Lookup",
     icon: "search",
     tone: "green",
     badge: "DOMAIN INTELLIGENCE",
     description:
-      "Look up domain registration, registrar, expiration dates, and name servers. See ownership details where available, including privacy-protected registrations.",
+      "Check domain registration, registrar details, expiration countdowns, EPP transfer locks, DNSSEC, and nameservers, including privacy-protected records.",
     Preview: WhoisPreview,
     authRoute: ROUTES.WHOIS,
     demoRoute: ROUTES.TOOLS_WHOIS,
+    ctaText: "Run WHOIS Lookup",
   },
   {
-    name: "Redirect Checker",
+    name: "HTTP Redirect Checker",
     icon: "arrow",
     tone: "orange",
     badge: "TRACE EVERY HOP",
     description:
-      "Trace each URL redirect to its final response, count every hop, and flag loops or non-200 destinations. Understand exactly where your visitors land.",
+      "Trace 301 and 302 redirect chains hop by hop, spot redirect loops or 4xx/5xx destinations, and protect crawl budget and SEO link equity.",
     Preview: RedirectPreview,
     authRoute: ROUTES.REDIRECTS,
     demoRoute: ROUTES.TOOLS_REDIRECTS,
+    ctaText: "Check URL Redirects",
   },
   {
-    name: "DNS Record Checker",
+    name: "Free DNS Checker",
     icon: "dns",
     tone: "green",
-    badge: "RECORD INSPECTOR",
+    badge: "12 RECORD TYPES",
     description:
-      "Inspect A, AAAA, CNAME, MX, TXT, NS, and other DNS records for a domain. Troubleshoot routing, email configuration, and domain verification.",
+      "Inspect A, AAAA, CNAME, MX, NS, PTR, SOA, SPF, TXT, CAA, DS, and DNSKEY records to verify DNS propagation, email setup, and security.",
     Preview: DnsPreview,
     authRoute: ROUTES.DNS,
     demoRoute: ROUTES.TOOLS_DNS,
+    ctaText: "Run DNS Lookup",
   },
 ]
 function CoreTools() {
@@ -986,14 +997,14 @@ function CoreTools() {
       <SectionHeading
         badge="CORE TOOLS"
         tone="green"
-        title="Everything Your Site Needs"
+        title="Free Website Monitoring &amp; Diagnostic Tools"
       >
-        Six focused tools. One complete picture — from response times and SEO to
-        domain ownership, redirects, and DNS.
+        Six focused tools by MonitorMyHost — covering website uptime monitoring,
+        TTFB testing, Core Web Vitals, DNS lookup, redirects, and WHOIS.
       </SectionHeading>
       <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
         {tools.map((tool) => {
-          const { name, icon, tone, badge, description, Preview, authRoute, demoRoute } = tool
+          const { name, icon, tone, badge, description, Preview, authRoute, demoRoute, ctaText } = tool
           return (
             <article
               key={name}
@@ -1018,19 +1029,19 @@ function CoreTools() {
               <p className="mt-2 flex-1 text-[13px] leading-6 text-[var(--muted)]">
                 {description}
               </p>
-              {isAuthenticated || !demoRoute ? (
+              {isAuthenticated || !demoRoute || demoRoute === ROUTES.LOGIN ? (
                 <a
                   href={getAppUrl(isAuthenticated ? (authRoute || ROUTES.LOGIN) : ROUTES.LOGIN)}
                   className={`mt-5 inline-flex w-fit items-center gap-2 rounded-lg border px-4 py-2 text-xs font-semibold transition hover:bg-[var(--surface-2)] ${tones[tone].text} ${tones[tone].border}`}
                 >
-                  Explore Tool <Icon name="arrow" size={13} />
+                  {ctaText} <Icon name="arrow" size={13} />
                 </a>
               ) : (
                 <Link
                   to={demoRoute}
                   className={`mt-5 inline-flex w-fit items-center gap-2 rounded-lg border px-4 py-2 text-xs font-semibold transition hover:bg-[var(--surface-2)] ${tones[tone].text} ${tones[tone].border}`}
                 >
-                  Explore Tool <Icon name="arrow" size={13} />
+                  {ctaText} <Icon name="arrow" size={13} />
                 </Link>
               )}
             </article>
@@ -1140,14 +1151,14 @@ function Capabilities() {
             <br />a Speed Test
           </h2>
           <p className="mt-5 text-sm leading-7 text-[var(--muted)]">
-            MonitorMyHost gives you a complete diagnostics suite
+            MonitorMyHost gives you a complete website monitoring and diagnostics suite in one place.
           </p>
           <ul className="mt-6 space-y-3">
             {[
-              "Login —  paste a URL",
-              "Pick a Service ",
-              "Shareable public report links",
-              "White-label reports for agencies",
+              "Instant free tools — zero signup required",
+              "Free HTTP website uptime monitoring & outage detection",
+              "Multi-region TTFB & Core Web Vitals diagnostics",
+              "12-record DNS lookup, redirect tracer & WHOIS checker",
             ].map((item) => (
               <li
                 key={item}
@@ -1188,6 +1199,105 @@ function Capabilities() {
 
 
 
+
+function UptimeAndPlatformGuide() {
+  const uptimeHighlights = [
+    {
+      title: "How HTTP Uptime Monitoring Works",
+      text: "MonitorMyHost sends automated HTTP/HTTPS requests to your website on a recurring schedule, recording status codes, DNS/TLS/server response timing, and redirects to confirm your site is reachable.",
+    },
+    {
+      title: "Monitoring Intervals & Outage Detection",
+      text: "Free accounts support 2 uptime monitors with 15-minute, 30-minute, or 1-hour check intervals. Upgrading to Pro unlocks up to 20 monitors and faster intervals so downtime, timeouts, and 5xx errors are flagged quickly.",
+    },
+    {
+      title: "How to Create a Website Monitor",
+      text: "Sign up for a free MonitorMyHost account, open Uptime Monitor, enter your target URL, choose your check interval, and configure notification channels for downtime and recovery alerts.",
+    },
+    {
+      title: "Free Plan & Guest Tool Limits",
+      text: "Run up to 6 diagnostic tests per day without signing up using our public TTFB, Lighthouse, DNS, redirect, and WHOIS tools. Free accounts include 15 tool tests per day and 2 uptime monitors forever.",
+    },
+  ]
+
+  const homeFaqs = [
+    {
+      q: "What is MonitorMyHost?",
+      a: "MonitorMyHost (monitormyhost.com) is an agentless website uptime monitoring service and free web diagnostics platform. It combines 24/7 HTTP availability tracking with a global TTFB test, Google Lighthouse Core Web Vitals checker, DNS record lookup, HTTP redirect checker, and WHOIS lookup.",
+    },
+    {
+      q: "How do I use the free website uptime monitor?",
+      a: "Create a free MonitorMyHost account, add your website URL in the Uptime Monitor dashboard, and select a check interval (15 minutes or above on the Free plan). MonitorMyHost automatically tracks uptime percentage, response latency, and outages.",
+    },
+    {
+      q: "Which free tools can I run without creating an account?",
+      a: "Anyone can test a site immediately using our Global TTFB Test, FullSite Lighthouse & Core Web Vitals Report, 12-record DNS Checker, 301/302 Redirect Checker, and WHOIS Domain Lookup directly from monitormyhost.com.",
+    },
+    {
+      q: "How does MonitorMyHost differ from single-check ping tools?",
+      a: "Instead of relying on a single local ping, MonitorMyHost inspects HTTP response phases (DNS, TCP, TLS, server processing), checks TTFB across multiple global regions, and pairs uptime telemetry with Core Web Vitals and DNS diagnostics.",
+    },
+  ]
+
+  return (
+    <section id="uptime-guide" className={`${container} ${section} scroll-mt-20`}>
+      <SectionHeading
+        badge="UPTIME MONITORING & FAQ"
+        tone="cyan"
+        title="Website Uptime Monitoring &amp; Diagnostic Guide"
+      >
+        Learn how MonitorMyHost tracks website availability, detects downtime, and helps you diagnose speed, DNS, and redirect issues.
+      </SectionHeading>
+
+      <div className="grid gap-5 md:grid-cols-2">
+        {uptimeHighlights.map((item) => (
+          <article key={item.title} className={`${card} p-6`}>
+            <h3 className={`${display} text-lg font-bold`}>{item.title}</h3>
+            <p className="mt-2.5 text-sm leading-6 text-[var(--muted-2)]">
+              {item.text}
+            </p>
+          </article>
+        ))}
+      </div>
+
+      <div className="mt-10 grid gap-4 md:grid-cols-2">
+        {homeFaqs.map((faq) => (
+          <article key={faq.q} className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
+            <h3 className={`${display} text-base font-bold`}>{faq.q}</h3>
+            <p className="mt-2 text-xs leading-6 text-[var(--muted-2)] sm:text-sm">{faq.a}</p>
+          </article>
+        ))}
+      </div>
+
+      <div className="mt-8 flex flex-wrap items-center justify-center gap-3 text-xs">
+        <span className="text-[var(--muted)]">Jump straight to a free tool:</span>
+        <Link to="/ttfb-test" className="font-semibold text-[var(--cyan)] hover:underline">
+          Free TTFB Test
+        </Link>
+        <span aria-hidden="true" className="text-[var(--border-mid)]">·</span>
+        <Link to="/fullsite-report" className="font-semibold text-[var(--cyan)] hover:underline">
+          Core Web Vitals &amp; Speed Test
+        </Link>
+        <span aria-hidden="true" className="text-[var(--border-mid)]">·</span>
+        <Link to="/dns-checker" className="font-semibold text-[var(--cyan)] hover:underline">
+          DNS Checker
+        </Link>
+        <span aria-hidden="true" className="text-[var(--border-mid)]">·</span>
+        <Link to="/redirection-checker" className="font-semibold text-[var(--cyan)] hover:underline">
+          Redirect Checker
+        </Link>
+        <span aria-hidden="true" className="text-[var(--border-mid)]">·</span>
+        <Link to="/whois-lookup" className="font-semibold text-[var(--cyan)] hover:underline">
+          WHOIS Lookup
+        </Link>
+        <span aria-hidden="true" className="text-[var(--border-mid)]">·</span>
+        <Link to="/reviews" className="font-semibold text-[var(--cyan)] hover:underline">
+          Hosting Uptime Reviews
+        </Link>
+      </div>
+    </section>
+  )
+}
 
 function Pricing() {
   const [annual, setAnnual] = useState(true)
@@ -1426,6 +1536,8 @@ export default function LandingPage() {
           
           <Capabilities />
           
+          <UptimeAndPlatformGuide />
+
           <Pricing />
           <CallToAction />
         </main>

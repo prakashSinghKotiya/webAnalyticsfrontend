@@ -2,6 +2,6 @@
 User-agent: *
 Allow: /
 
-# Canonical Sitemap (6 public routes only)
+# Canonical Sitemap (public canonical routes)
 Sitemap: https://monitormyhost.com/sitemap.xml
 

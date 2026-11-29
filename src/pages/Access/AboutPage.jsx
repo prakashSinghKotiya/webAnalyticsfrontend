@@ -1,31 +1,8 @@
-import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ROUTES } from '../../constants';
 import { getAppUrl } from '../../utils/subdomainNav';
 import { useTheme } from '../../context';
 import { Logo, Footer } from '../../components';
-
-/* ------------------------------------------------------------------ */
-/* SEO CONFIG – edit the URLs/paths below to match your real routes    */
-/* ------------------------------------------------------------------ */
-const SITE_URL = 'https://monitormyhost.com';
-const PAGE_URL = `${SITE_URL}/about`;
-const PAGE_TITLE =
-  'About MonitorMyHost – Free Uptime Monitoring, TTFB Test, DNS Lookup & Website Speed Analysis';
-const PAGE_DESCRIPTION =
-  'MonitorMyHost is a free website uptime monitor and server performance toolkit: multi-location TTFB test, Lighthouse Core Web Vitals report, DNS lookup, redirect checker and WHOIS lookup. No agents, no signup for free tools.';
-const PAGE_KEYWORDS =
-  'free uptime monitor, website uptime monitoring, uptime robot alternative, free ttfb test, time to first byte test, website speed test, dns lookup, dns checker, lighthouse report, core web vitals checker, redirect checker, whois lookup, server monitoring, website monitoring tool, website down checker';
-
-function setMeta(attr, key, content) {
-  let el = document.head.querySelector(`meta[${attr}="${key}"]`);
-  if (!el) {
-    el = document.createElement('meta');
-    el.setAttribute(attr, key);
-    document.head.appendChild(el);
-  }
-  el.setAttribute('content', content);
-}
 
 function ThemeToggle() {
   const { theme, toggleTheme } = useTheme();
@@ -64,7 +41,7 @@ const stats = [
   { label: 'Agents to Install', val: '0', sub: 'Agentless external monitoring' },
 ];
 
-// Internal links = strong SEO signal. Adjust `to` paths to your real routes.
+// Internal links to canonical public routes
 const tools = [
   {
     to: '/ttfb-test',
@@ -73,28 +50,28 @@ const tools = [
     desc: 'Run a free TTFB test from multiple global locations. Measure DNS, TCP, TLS and server response time to find slow origins and weak CDN edges.',
   },
   {
-    to: '/lighthouse',
+    to: '/fullsite-report',
     title: 'Lighthouse & Core Web Vitals Report',
     kw: 'Website speed test',
     desc: 'Get a free Google Lighthouse report for mobile and desktop: LCP, CLS, TBT, SEO, accessibility and best-practice scores for any URL.',
   },
   {
-    to: '/dns-lookup',
+    to: '/dns-checker',
     title: 'DNS Lookup Tool',
     kw: 'DNS checker',
-    desc: 'Free DNS record lookup for A, AAAA, MX, CNAME, TXT, NS and SOA records. Verify propagation, email setup and nameserver health.',
+    desc: 'Free DNS record lookup for A, AAAA, MX, CNAME, TXT, NS, SOA, PTR, SPF, CAA, DS, and DNSKEY records. Verify propagation, email setup and nameserver health.',
   },
   {
-    to: '/redirect-checker',
+    to: '/redirection-checker',
     title: 'Redirect Checker',
     kw: 'HTTP redirect trace',
-    desc: 'Trace 301, 302 and 307 redirect chains hop by hop. Fix redirect loops and slow chains that waste crawl budget and SEO link equity.',
+    desc: 'Trace 301, 302, 307, and 308 redirect chains hop by hop. Fix redirect loops and slow chains that waste crawl budget and SEO link equity.',
   },
   {
     to: '/whois-lookup',
     title: 'WHOIS Lookup',
     kw: 'Domain WHOIS & expiry',
-    desc: 'Look up domain registrar, creation date, expiry date and nameservers to avoid surprise domain expiration.',
+    desc: 'Look up domain registrar, creation date, expiry date, EPP status locks, DNSSEC, and nameservers to avoid surprise domain expiration.',
   },
 ];
 
@@ -197,92 +174,6 @@ const faqs = [
 ];
 
 export default function AboutPage() {
-  // Title, meta tags, canonical and JSON-LD structured data (no extra dependency).
-  useEffect(() => {
-    const prevTitle = document.title;
-    document.title = PAGE_TITLE;
-
-    setMeta('name', 'description', PAGE_DESCRIPTION);
-    setMeta('name', 'keywords', PAGE_KEYWORDS);
-    setMeta('name', 'robots', 'index, follow, max-snippet:-1, max-image-preview:large');
-    setMeta('property', 'og:type', 'website');
-    setMeta('property', 'og:site_name', 'MonitorMyHost');
-    setMeta('property', 'og:title', PAGE_TITLE);
-    setMeta('property', 'og:description', PAGE_DESCRIPTION);
-    setMeta('property', 'og:url', PAGE_URL);
-    setMeta('property', 'og:image', `${SITE_URL}/og-image.png`); // add this image (1200x630)
-    setMeta('name', 'twitter:card', 'summary_large_image');
-    setMeta('name', 'twitter:title', PAGE_TITLE);
-    setMeta('name', 'twitter:description', PAGE_DESCRIPTION);
-
-    let canonical = document.head.querySelector('link[rel="canonical"]');
-    if (!canonical) {
-      canonical = document.createElement('link');
-      canonical.setAttribute('rel', 'canonical');
-      document.head.appendChild(canonical);
-    }
-    canonical.setAttribute('href', PAGE_URL);
-
-    const jsonLd = {
-      '@context': 'https://schema.org',
-      '@graph': [
-        {
-          '@type': 'Organization',
-          '@id': `${SITE_URL}/#organization`,
-          name: 'MonitorMyHost',
-          url: SITE_URL,
-          logo: `${SITE_URL}/logo.png`,
-        },
-        {
-          '@type': 'WebApplication',
-          '@id': `${SITE_URL}/#app`,
-          name: 'MonitorMyHost',
-          url: SITE_URL,
-          applicationCategory: 'DeveloperApplication',
-          operatingSystem: 'Any (web-based)',
-          description: PAGE_DESCRIPTION,
-          offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-          publisher: { '@id': `${SITE_URL}/#organization` },
-        },
-        {
-          '@type': 'AboutPage',
-          '@id': `${PAGE_URL}#webpage`,
-          url: PAGE_URL,
-          name: PAGE_TITLE,
-          description: PAGE_DESCRIPTION,
-          about: { '@id': `${SITE_URL}/#app` },
-          isPartOf: { '@type': 'WebSite', url: SITE_URL, name: 'MonitorMyHost' },
-        },
-        {
-          '@type': 'FAQPage',
-          mainEntity: faqs.map((f) => ({
-            '@type': 'Question',
-            name: f.q,
-            acceptedAnswer: { '@type': 'Answer', text: f.a },
-          })),
-        },
-        {
-          '@type': 'BreadcrumbList',
-          itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
-            { '@type': 'ListItem', position: 2, name: 'About', item: PAGE_URL },
-          ],
-        },
-      ],
-    };
-
-    const script = document.createElement('script');
-    script.type = 'application/ld+json';
-    script.id = 'about-jsonld';
-    script.text = JSON.stringify(jsonLd);
-    document.head.appendChild(script);
-
-    return () => {
-      document.title = prevTitle;
-      script.remove();
-    };
-  }, []);
-
   return (
     <div className="flex min-h-screen flex-col bg-[var(--bg)] text-[var(--text)] transition-colors">
       {/* Top Header */}

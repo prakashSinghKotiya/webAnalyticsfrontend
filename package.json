@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "vite build && node scripts/prerender.js",
     "prerender": "node scripts/prerender.js",
+    "prerender:review": "node scripts/prerender-review.js",
     "lint": "eslint .",
     "preview": "vite preview"
   },
