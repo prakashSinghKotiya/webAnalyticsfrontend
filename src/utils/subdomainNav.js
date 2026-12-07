@@ -104,7 +104,10 @@ export function getActiveSubdomain() {
       path.startsWith('/dns-checker') ||
       path.startsWith('/redirection-checker') ||
       path.startsWith('/whois-lookup') ||
-      path.startsWith('/reviews') ||
+      path.startsWith('/uptime-monitor') ||
+      path === '/uptime' ||
+      path === '/reviews' ||
+      path.startsWith('/reviews/') ||
       path.startsWith('/hosting-reviews') ||
       path === '/404'
     ) {
@@ -199,4 +202,37 @@ export function goToApp(path = '/home') {
 /** Programmatically navigate to the public landing page */
 export function goToLanding(path = '/') {
   window.location.href = getLandingUrl(path);
+}
+
+/**
+ * Resolves a safe internal redirect path after login/register from either
+ * router state (`location.state.from`) or query string (`?from=/uptime-monitor`).
+ * Rejects protocol-relative (`//`) or external URLs to prevent open redirects.
+ */
+export function resolveAuthRedirect(location, fallback = '/home') {
+  const stateFrom = location?.state?.from;
+  let candidate = '';
+
+  if (typeof stateFrom === 'string') {
+    candidate = stateFrom;
+  } else if (stateFrom && typeof stateFrom === 'object' && stateFrom.pathname) {
+    candidate = `${stateFrom.pathname}${stateFrom.search || ''}`;
+  } else if (location?.search) {
+    const params = new URLSearchParams(location.search);
+    candidate = params.get('from') || '';
+  }
+
+  const trimmed = String(candidate || '').trim();
+  if (
+    !trimmed ||
+    !trimmed.startsWith('/') ||
+    trimmed.startsWith('//') ||
+    trimmed.startsWith('/\\') ||
+    trimmed === '/login' ||
+    trimmed === '/register'
+  ) {
+    return fallback;
+  }
+
+  return trimmed;
 }

@@ -12,6 +12,7 @@ import DemoLighthousePage from '../pages/Demo/DemoLighthousePage';
 import DemoDnsPage from '../pages/Demo/DemoDnsPage';
 import DemoRedirectsPage from '../pages/Demo/DemoRedirectsPage';
 import DemoWhoisPage from '../pages/Demo/DemoWhoisPage';
+import UptimeMonitorPage from '../pages/UptimeMonitor/UptimeMonitorPage';
 import AboutPage from '../pages/Access/AboutPage';
 import ContactPage from '../pages/Access/ContactPage';
 import PrivacyPolicyPage from '../pages/Access/PrivacyPolicyPage';
@@ -89,6 +90,7 @@ export const landingRouter = createBrowserRouter([
       { path: 'dns-checker', element: <DemoDnsPage /> },
       { path: 'redirection-checker', element: <DemoRedirectsPage /> },
       { path: 'whois-lookup', element: <DemoWhoisPage /> },
+      { path: 'uptime-monitor', element: <UptimeMonitorPage /> },
 
       // Underscore aliases and common typos redirected to canonical hyphenated slugs
       { path: 'ttfb_test', element: <RedirectWithSearch to="/ttfb-test" /> },
@@ -121,8 +123,8 @@ export const landingRouter = createBrowserRouter([
       { path: 'dashboard', element: <RedirectToApp /> },
       { path: 'dashboard/*', element: <RedirectToApp /> },
       { path: 'home', element: <RedirectToApp /> },
-      { path: 'uptime-monitor', element: <RedirectToApp /> },
-      { path: 'uptime', element: <RedirectToApp /> },
+      { path: 'uptime', element: <RedirectWithSearch to="/uptime-monitor" /> },
+      { path: 'uptime_monitor', element: <RedirectWithSearch to="/uptime-monitor" /> },
       { path: 'ttfb', element: <RedirectWithSearch to="/ttfb-test" /> },
       { path: 'lighthouse', element: <RedirectWithSearch to="/fullsite-report" /> },
       { path: 'whois', element: <RedirectWithSearch to="/whois-lookup" /> },

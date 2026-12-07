@@ -3,7 +3,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth, useToast, useTheme } from '../../context'
 import { ROUTES } from '../../constants'
 import { GoogleLogin } from '@react-oauth/google'
-import { getLandingUrl } from '../../utils/subdomainNav'
+import { getLandingUrl, resolveAuthRedirect } from '../../utils/subdomainNav'
 
 const display = "font-['Outfit',sans-serif]"
 const mono = "font-['JetBrains_Mono',monospace]"
@@ -97,7 +97,7 @@ function LoginForm() {
   const toast = useToast()
   const navigate = useNavigate()
   const location = useLocation()
-  const from = location.state?.from?.pathname || ROUTES.HOME
+  const from = resolveAuthRedirect(location, ROUTES.HOME)
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -307,6 +307,8 @@ function ShowcasePanel() {
 }
 
 export default function Login() {
+  const location = useLocation()
+
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', localStorage.getItem('wp-theme') ?? 'dark')
   }, [])
@@ -331,7 +333,11 @@ export default function Login() {
           <LoginForm />
           <p className="mt-8 text-center text-sm text-[var(--muted-2)]">
             Don&apos;t have an account?{' '}
-            <Link to={ROUTES.REGISTER} className="font-semibold text-[var(--cyan)] no-underline hover:underline">
+            <Link
+              to={{ pathname: ROUTES.REGISTER, search: location.search }}
+              state={location.state}
+              className="font-semibold text-[var(--cyan)] no-underline hover:underline"
+            >
               Create one
             </Link>
           </p>

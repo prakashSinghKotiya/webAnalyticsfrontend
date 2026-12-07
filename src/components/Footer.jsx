@@ -14,7 +14,7 @@ const SERVICES_NAV = [
   { name: 'HTTP Redirect Checker', path: '/redirection-checker', isDemo: true },
   { name: 'Free WHOIS Lookup', path: '/whois-lookup', isDemo: true },
   { name: 'Hosting Reviews & Speed Data', path: '/reviews', isDemo: true },
-  { name: 'Free Website Uptime Monitor', path: ROUTES.REGISTER, isDemo: false, badge: 'App' },
+  { name: 'Free Website Uptime Monitor', path: ROUTES.UPTIME, isDemo: true },
 ];
 
 const COMPANY_NAV = [

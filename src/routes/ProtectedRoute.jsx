@@ -2,6 +2,7 @@ import { Navigate, useLocation } from 'react-router-dom';
 import { ADMIN_ROLES, SUPER_ADMIN_ROLES, ROUTES } from '../constants';
 import { useAuthState } from '../context/AuthContext';
 import FullScreenLoader from '../components/FullScreenLoader';
+import { resolveAuthRedirect } from '../utils/subdomainNav';
 
 /**
  * Guard components.
@@ -38,8 +39,8 @@ export function PublicRoute({ children }) {
   if (loading) return <FullScreenLoader label="Checking session…" />;
 
   if (isAuthenticated) {
-    const from = location.state?.from?.pathname;
-    return <Navigate to={from && from !== ROUTES.LOGIN ? from : ROUTES.HOME} replace />;
+    const from = resolveAuthRedirect(location, ROUTES.HOME);
+    return <Navigate to={from} replace />;
   }
 
   return children;

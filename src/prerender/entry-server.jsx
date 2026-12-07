@@ -13,6 +13,7 @@ import DemoLighthousePage from '../pages/Demo/DemoLighthousePage';
 import DemoDnsPage from '../pages/Demo/DemoDnsPage';
 import DemoRedirectsPage from '../pages/Demo/DemoRedirectsPage';
 import DemoWhoisPage from '../pages/Demo/DemoWhoisPage';
+import UptimeMonitorPage from '../pages/UptimeMonitor/UptimeMonitorPage';
 import HostingReviewsListPage from '../pages/HostingReviews/HostingReviewsListPage';
 import HostingReviewDetailPage from '../pages/HostingReviews/HostingReviewDetailPage';
 import NotFound from '../pages/Errors/NotFound';
@@ -49,6 +50,9 @@ const routes = [
       { path: 'dns-checker', element: <DemoDnsPage /> },
       { path: 'redirection-checker', element: <DemoRedirectsPage /> },
       { path: 'whois-lookup', element: <DemoWhoisPage /> },
+      { path: 'uptime-monitor', element: <UptimeMonitorPage /> },
+      { path: 'uptime', element: <Navigate to="/uptime-monitor" replace /> },
+      { path: 'uptime_monitor', element: <Navigate to="/uptime-monitor" replace /> },
       // Underscore aliases
       { path: 'ttfb_test', element: <Navigate to="/ttfb-test" replace /> },
       { path: 'fullsite_report', element: <Navigate to="/fullsite-report" replace /> },

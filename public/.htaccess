@@ -90,6 +90,10 @@ DirectorySlash Off
   RewriteCond %{HTTP_HOST} ^(www\.)?monitormyhost\.com$ [NC]
   RewriteCond %{REQUEST_METHOD} =GET
   RewriteRule ^whois_lookup/?$ /whois-lookup [R=301,QSA,L]
+
+  RewriteCond %{HTTP_HOST} ^(www\.)?monitormyhost\.com$ [NC]
+  RewriteCond %{REQUEST_METHOD} =GET
+  RewriteRule ^uptime_monitor/?$ /uptime-monitor [R=301,QSA,L]
   RewriteCond %{HTTP_HOST} ^(www\.)?monitormyhost\.com$ [NC]
   RewriteCond %{REQUEST_METHOD} =GET
   RewriteRule ^demo/?$ /ttfb-test [R=301,QSA,L]
@@ -158,6 +162,10 @@ DirectorySlash Off
   RewriteCond %{REQUEST_METHOD} =GET
   RewriteRule ^whois/?$ /whois-lookup [R=301,QSA,L]
 
+  RewriteCond %{HTTP_HOST} ^(www\.)?monitormyhost\.com$ [NC]
+  RewriteCond %{REQUEST_METHOD} =GET
+  RewriteRule ^uptime/?$ /uptime-monitor [R=301,QSA,L]
+
   # ----------------------------------------------------------------------
   # Static Prerendered Route Resolution (Multi-level & Single-level)
   # Maps clean URL paths to generated /<slug>/index.html or /<slug>.html internally
@@ -179,12 +187,12 @@ DirectorySlash Off
   # Specific canonical prerendered tool and content routes
   RewriteCond %{HTTP_HOST} !^api\. [NC]
   RewriteCond %{DOCUMENT_ROOT}/$1.html -f
-  RewriteRule ^(ttfb-test|fullsite-report|dns-checker|redirection-checker|whois-lookup|about|contact|privacy|terms|reviews)/?$ $1.html [QSA,L]
+  RewriteRule ^(uptime-monitor|ttfb-test|fullsite-report|dns-checker|redirection-checker|whois-lookup|about|contact|privacy|terms|reviews)/?$ $1.html [QSA,L]
 
   RewriteCond %{HTTP_HOST} !^api\. [NC]
   RewriteCond %{DOCUMENT_ROOT}/$1/index.html -f [OR]
   RewriteCond %{REQUEST_FILENAME}/index.html -f
-  RewriteRule ^(ttfb-test|fullsite-report|dns-checker|redirection-checker|whois-lookup|about|contact|privacy|terms|reviews)/?$ $1/index.html [QSA,L]
+  RewriteRule ^(uptime-monitor|ttfb-test|fullsite-report|dns-checker|redirection-checker|whois-lookup|about|contact|privacy|terms|reviews)/?$ $1/index.html [QSA,L]
 
   # General multi-level & single-level rules: serve corresponding .html or directory/index.html directly
   RewriteCond %{HTTP_HOST} !^api\. [NC]

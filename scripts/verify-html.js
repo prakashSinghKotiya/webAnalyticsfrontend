@@ -8,6 +8,7 @@ const pages = [
   'dist/dns-checker/index.html',
   'dist/redirection-checker/index.html',
   'dist/whois-lookup/index.html',
+  'dist/uptime-monitor/index.html',
   'dist/about/index.html',
   'dist/contact/index.html',
   'dist/privacy/index.html',

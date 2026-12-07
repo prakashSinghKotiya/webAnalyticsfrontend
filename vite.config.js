@@ -70,6 +70,8 @@ function devPrerenderPlugin() {
     '/dns-checker',
     '/redirection-checker',
     '/whois-lookup',
+    '/uptime-monitor',
+    '/uptime',
     '/reviews',
     '/hosting-reviews',
     '/tools/ttfb',

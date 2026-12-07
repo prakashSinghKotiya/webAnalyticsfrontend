@@ -213,7 +213,7 @@ function StepOtp({ credentials, onBack }) {
     try {
       await register({ ...credentials, otp })
       toast.success('Account created! Please sign in.')
-      navigate(ROUTES.LOGIN, { replace: true, state: location.state })
+      navigate({ pathname: ROUTES.LOGIN, search: location.search }, { replace: true, state: location.state })
     } catch (err) {
       setError(err?.error || 'Registration failed.')
     } finally {
@@ -341,6 +341,7 @@ function ShowcasePanel() {
 }
 
 export default function Register() {
+  const location = useLocation()
   const [step, setStep] = useState(1)
   const [credentials, setCredentials] = useState(null)
 
@@ -384,7 +385,11 @@ export default function Register() {
 
           <p className="mt-8 text-center text-sm text-[var(--muted-2)]">
             Already have an account?{' '}
-            <Link to={ROUTES.LOGIN} className="font-semibold text-[var(--cyan)] no-underline hover:underline">
+            <Link
+              to={{ pathname: ROUTES.LOGIN, search: location.search }}
+              state={location.state}
+              className="font-semibold text-[var(--cyan)] no-underline hover:underline"
+            >
               Sign in
             </Link>
           </p>

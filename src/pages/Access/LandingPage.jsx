@@ -137,6 +137,14 @@ function ThemeToggle() {
 }
 const MOBILE_DEMO_SERVICES = [
   {
+    name: "Free Uptime Monitor",
+    path: "/uptime-monitor",
+    icon: "activity",
+    badge: "24/7 Checks",
+    tone: "green",
+    desc: "Website availability monitoring & email downtime alerts",
+  },
+  {
     name: "Global TTFB Test",
     path: "/ttfb-test",
     icon: "zap",
@@ -612,16 +620,16 @@ function Hero() {
             6+ GLOBAL TEST LOCATIONS
           </Badge>
           <h1
-            className={`${display} mt-7 text-[clamp(36px,5.4vw,68px)] font-extrabold leading-[1.05] tracking-[-.03em]`}
+            className={`${display} mt-7 text-[clamp(36px,5.1vw,50px)] font-extrabold leading-[1.05] tracking-[-.03em]`}
           >
             MonitorMyHost
             <br />
-            <span className="bg-linear-to-r from-[var(--cyan)] to-[var(--green)] bg-clip-text text-transparent">
-              Free Website Uptime Monitor &amp; TTFB Speed Test
+            <span className="bg-linear-to-r from-[var(--cyan)] to-[var(--green)] bg-clip-text  text-transparent  ">
+              Monitor website's speed &amp; core web vitals
             </span>
           </h1>
-          <p className="mt-6 max-w-lg text-base leading-7 text-[var(--muted-2)] sm:text-lg">
-            MonitorMyHost is a free website uptime monitor and performance diagnostics platform. Track downtime with HTTP alerts, run a free TTFB test across global regions, audit Core Web Vitals with Google Lighthouse, and inspect DNS, redirects, and WHOIS records.
+          <p className="mt-6 max-w-lg text-base leading-7 text-[var(--muted-2)] sm:text-lg ">
+            MonitorMyHost is a free website uptime monitor and performance diagnostics platform. Run a free TTFB test across global regions, audit Core Web Vitals with Google Lighthouse, and inspect DNS, redirects, and WHOIS records.
           </p>
           <form
             onSubmit={analyze}
@@ -708,7 +716,20 @@ function Hero() {
               <Icon name="search" size={13} /> WHOIS
             </button>
           </div>
-          <dl className="mt-9 flex flex-wrap gap-8">
+          <div className="mt-5 flex flex-col gap-3 rounded-xl border border-[var(--border-mid)] bg-[var(--surface)]/90 p-3.5 shadow-xs sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-xs leading-5 text-[var(--muted-2)]">
+              Monitor your website availability 24/7 and get notified when it goes down.
+            </p>
+            <Link
+              to={ROUTES.UPTIME}
+              className={`${display} inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-linear-to-r from-[var(--cyan)] to-[var(--green)] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:brightness-110 active:scale-95 dark:text-slate-950`}
+            >
+              <Icon name="activity" size={14} />
+              <span>Free Uptime Monitor</span>
+              <Icon name="arrow" size={13} />
+            </Link>
+          </div>
+          <dl className="mt-8 flex flex-wrap gap-8">
             {[
               ["1k+", "Tests Run"],
               ["6+", "Locations"],
@@ -935,11 +956,11 @@ const tools = [
     tone: "green",
     badge: "FREE MONITORING",
     description:
-      "24/7 HTTP website uptime monitoring with downtime detection and alerts via email, Slack, or webhook. Track availability and response-time history.",
+      "24/7 HTTP website uptime monitoring with downtime detection and email alerts. Track availability and response-time history.",
     Preview: UptimePreview,
     authRoute: ROUTES.UPTIME,
-    demoRoute: ROUTES.LOGIN,
-    ctaText: "Start Free Uptime Monitor",
+    demoRoute: ROUTES.UPTIME,
+    ctaText: "Explore Uptime Monitor",
   },
   {
     name: "Website Speed & Core Web Vitals",

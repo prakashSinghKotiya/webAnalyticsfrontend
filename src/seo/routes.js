@@ -57,6 +57,59 @@ function truncateAtWord(text, maxLen) {
   return (lastSpace > maxLen * 0.6 ? sliced.slice(0, lastSpace) : sliced).trim();
 }
 
+const UPTIME_MONITOR_FAQS = [
+  {
+    question: 'What is a website uptime monitor?',
+    answer:
+      'A website uptime monitor is an automated service that checks whether your website or web application is reachable and responding properly on a recurring schedule. It records uptime percentages, response times, and outage events so you know immediately when your site goes offline.',
+  },
+  {
+    question: 'Is MonitorMyHost uptime monitoring free?',
+    answer:
+      'Yes. MonitorMyHost includes a forever-free plan with up to 2 uptime monitors at check intervals of 15 minutes and above, with no credit card required. If you need higher monitor capacity or faster check intervals as they roll out, you can upgrade to the Pro plan at any time.',
+  },
+  {
+    question: 'How does website uptime monitoring work?',
+    answer:
+      'MonitorMyHost sends automated HTTP or HTTPS GET requests to your configured URL from our monitoring runner. Each check measures DNS lookup, TCP connection, Time to First Byte (TTFB), and total response time while checking the returned HTTP status code to classify the target as Up, Slow, or Down.',
+  },
+  {
+    question: 'How frequently is my website checked?',
+    answer:
+      'You can currently choose 15-minute, 30-minute (default), or 1-hour monitoring intervals when creating or editing a monitor. Shorter 1-minute and 5-minute intervals are listed as coming soon in the monitor configuration.',
+  },
+  {
+    question: 'What happens when my website goes down?',
+    answer:
+      'When a target fails due to a timeout, DNS error, connection error, TLS issue, or unsuccessful HTTP error status, MonitorMyHost retries transient network failures before confirming an outage. Confirmed downtime is logged in your check history, reflected in your uptime metrics, and triggers an email alert.',
+  },
+  {
+    question: 'Can I monitor multiple websites?',
+    answer:
+      'Yes. Free accounts can monitor up to 2 websites or endpoints simultaneously from one dashboard, while the Pro plan supports up to 20 uptime monitors.',
+  },
+  {
+    question: 'Will I receive email notifications when my website goes down?',
+    answer:
+      'Yes. MonitorMyHost sends email notifications when your monitored website becomes unavailable so you can investigate server, hosting, or DNS issues quickly.',
+  },
+  {
+    question: 'What does 99.9% uptime mean?',
+    answer:
+      'Uptime percentage is the proportion of monitored time that a website stays available and responsive. Achieving 99.9% uptime over a 30-day month means roughly 43 minutes of cumulative downtime (or about 8.76 hours across a 365-day year).',
+  },
+  {
+    question: 'Can I monitor APIs using an uptime monitor?',
+    answer:
+      'Yes. Any publicly reachable HTTP or HTTPS URL—including API health-check endpoints such as https://api.example.com/health—can be monitored as long as it responds to standard HTTP GET requests.',
+  },
+  {
+    question: 'Do I need to keep my browser open for uptime monitoring?',
+    answer:
+      'No. Once you add a monitor to your MonitorMyHost account, checks execute automatically on our backend monitoring schedule 24/7, even when your browser is closed or your computer is turned off.',
+  },
+];
+
 export const PUBLIC_ROUTES = [
   {
     path: '/',
@@ -920,6 +973,73 @@ export const PUBLIC_ROUTES = [
     ],
   },
   {
+    path: '/uptime-monitor',
+    canonical: `${CANONICAL_HOST}/uptime-monitor`,
+    toolId: 'uptime',
+    title: 'Free Website Uptime Monitor – Track Website Availability | MonitorMyHost',
+    ogTitle: 'Free Website Uptime Monitor – Track Website Availability | MonitorMyHost',
+    twitterTitle: 'Free Website Uptime Monitor – Track Website Availability | MonitorMyHost',
+    description:
+      'Monitor your website uptime for free with MonitorMyHost. Track website availability, detect downtime, monitor response times, and receive email alerts.',
+    keywords:
+      'free uptime monitor, free website uptime monitoring, website uptime checker, website availability monitoring, website downtime monitoring, uptime monitoring tool, website monitoring service, server uptime monitoring, HTTP uptime monitoring',
+    h1: 'Free Website Uptime Monitor – Monitor Your Website 24/7',
+    summary:
+      "Monitor your website's availability, detect downtime, track uptime history, and receive email alerts when your website becomes unavailable.",
+    sitemap: {
+      changefreq: 'weekly',
+      priority: 0.9,
+    },
+    faqs: UPTIME_MONITOR_FAQS,
+    structuredData: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'WebApplication',
+        name: 'MonitorMyHost Free Website Uptime Monitor',
+        url: `${CANONICAL_HOST}/uptime-monitor`,
+        applicationCategory: 'DeveloperApplication',
+        operatingSystem: 'All',
+        browserRequirements: 'Requires JavaScript. Requires HTML5.',
+        description:
+          'Free website uptime monitoring service that checks website availability with automated HTTP requests, tracks response times and uptime percentages, and sends email alerts on downtime.',
+        image: `${CANONICAL_HOST}/og-image.png`,
+        screenshot: `${CANONICAL_HOST}/og-image.png`,
+        provider: { '@id': `${CANONICAL_HOST}/#organization` },
+        featureList: [
+          '24/7 HTTP & HTTPS Website Availability Monitoring',
+          'Automated Scheduled HTTP Checks',
+          'Downtime & Error Detection',
+          'Uptime Percentage & Availability Timeline Tracking',
+          'Response Time, DNS, TCP & TTFB Breakdown',
+          'Email Downtime Notifications',
+          'Paginated Check History & Monthly Uptime Rollups',
+        ],
+        offers: {
+          '@type': 'Offer',
+          price: '0',
+          priceCurrency: 'USD',
+          availability: 'https://schema.org/InStock',
+        },
+      },
+      makeBreadcrumb([
+        { name: 'MonitorMyHost', url: CANONICAL_HOST },
+        { name: 'Free Website Uptime Monitor', url: `${CANONICAL_HOST}/uptime-monitor` },
+      ]),
+      {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: UPTIME_MONITOR_FAQS.map((faq) => ({
+          '@type': 'Question',
+          name: faq.question,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: faq.answer,
+          },
+        })),
+      },
+    ],
+  },
+  {
     path: '/about',
     canonical: `${CANONICAL_HOST}/about`,
     title: 'About MonitorMyHost — Free Uptime Monitor & Performance Tools',
@@ -1202,6 +1322,7 @@ export function getRouteMetadata(pathname = '/', reviewData = null) {
     '/terms-of-service': '/terms',
     '/terms-of-use': '/terms',
     '/hosting-reviews': '/reviews',
+    '/uptime': '/uptime-monitor',
   };
   const targetPath = legacyAliases[cleanPath] || cleanPath;
   const matched = PUBLIC_ROUTES.find((r) => r.path === targetPath);
