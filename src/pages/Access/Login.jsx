@@ -105,7 +105,7 @@ function LoginForm() {
   const [loading, setLoading] = useState(false)
   const [googleLoading, setGoogleLoading] = useState(false)
 
-  const googleClientId ="509013077515-94ku8d0b5ugdhf0c48lv7se278qp03od.apps.googleusercontent.com"
+  const googleClientId ="VITE_GOOGLE_CLIENT_ID"
 
   const submit = async (e) => {
     e.preventDefault()
