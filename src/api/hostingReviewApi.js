@@ -10,7 +10,8 @@ import { axiosWithCreds, axiosWithoutCreds } from './axiosInstance';
  *      GET /review/:slug        -> Full public review page with live/snapshot stats
  *  - Admin (requires AdminChecker):
  *      GET    /review/admin/providers               -> Available monitored providers & check counts
- *      GET    /review/admin/providers/:key/stats    -> Live preview of provider stats
+ *      GET    /review/admin/providers/:key/monitors -> Monitored websites (URLs & 30d health) for a provider
+ *      GET    /review/admin/providers/:key/stats    -> Live preview of provider stats (supports ?monitorIds=1,2)
  *      GET    /review/admin/all                     -> All reviews (draft & published)
  *      GET    /review/admin/:id                     -> Single review by ID
  *      POST   /review/admin/create                  -> Create a review (auto-computes stats)
@@ -84,12 +85,27 @@ export async function getAdminProviders(params = {}) {
 }
 
 /**
- * Preview live uptime statistics for a provider before or during review editing.
- * Returns { success, data: { provider, checks, uptime, responseTime, incidents, performanceScore, sites, daily } }
+ * List every website (monitor) belonging to a hosting provider with 30-day health stats.
+ * Returns { success, minChecks, data: [{ id, url, status, totalChecks, upChecks, downChecks, uptimePercentage, avgResponseTime, lastCheckedAt }] }
  */
-export async function previewAdminProviderStats(providerKey) {
+export async function getAdminProviderMonitors(providerKey) {
   const cleanKey = encodeURIComponent(String(providerKey).trim());
-  const { data } = await axiosWithCreds.get(`/review/admin/providers/${cleanKey}/stats`);
+  const { data } = await axiosWithCreds.get(`/review/admin/providers/${cleanKey}/monitors`);
+  return data;
+}
+
+/**
+ * Preview live uptime statistics for a provider before or during review editing.
+ * Optionally filters calculation to specific monitor IDs (empty array = all websites).
+ * Returns { success, data: { provider, monitors, selectedMonitorIds, isFiltered, checks, uptime, responseTime, incidents, performanceScore, sites, daily } }
+ */
+export async function previewAdminProviderStats(providerKey, monitorIds = []) {
+  const cleanKey = encodeURIComponent(String(providerKey).trim());
+  const params = {};
+  if (Array.isArray(monitorIds) && monitorIds.length > 0) {
+    params.monitorIds = monitorIds.join(',');
+  }
+  const { data } = await axiosWithCreds.get(`/review/admin/providers/${cleanKey}/stats`, { params });
   return data;
 }
 
@@ -177,7 +193,7 @@ export function buildReviewFormData(payload, imageFile = null, reviewerImageFile
  * Create a new hosting review.
  * Sends multipart/form-data via FormData.
  *
- * @param {Object|FormData} payload - { title, reviewText, providerKey, providerName?, rating?, pros?, cons?, extra?, image? }
+ * @param {Object|FormData} payload - { title, reviewText, providerKey, providerName?, rating?, pros?, cons?, extra?, image?, selectedMonitorIds? }
  * @param {File|null} [imageFile] - Uploaded logo File object
  * @param {File|null} [reviewerImageFile] - Uploaded reviewer avatar File object
  */
@@ -197,7 +213,7 @@ export async function createReviewAdmin(payload, imageFile = null, reviewerImage
  * Sends multipart/form-data via FormData.
  *
  * @param {number|string} id
- * @param {Object|FormData} payload - { title?, reviewText?, providerName?, rating?, pros?, cons?, extra?, image? }
+ * @param {Object|FormData} payload - { title?, reviewText?, providerName?, rating?, pros?, cons?, extra?, image?, selectedMonitorIds? }
  * @param {File|null} [imageFile] - Uploaded logo File object
  * @param {File|null} [reviewerImageFile] - Uploaded reviewer avatar File object
  */

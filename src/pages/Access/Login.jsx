@@ -105,7 +105,7 @@ function LoginForm() {
   const [loading, setLoading] = useState(false)
   const [googleLoading, setGoogleLoading] = useState(false)
 
-  const googleClientId ="VITE_GOOGLE_CLIENT_ID"
+  const googleClientId =import.meta.env.VITE_GOOGLE_CLIENT_ID
 
   const submit = async (e) => {
     e.preventDefault()

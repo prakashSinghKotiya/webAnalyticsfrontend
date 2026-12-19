@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams, useSearchParams, useNavigate, Link } from 'react-router-dom';
 import {
   getAdminProviders,
+  getAdminProviderMonitors,
   previewAdminProviderStats,
   getReviewByIdAdmin,
   createReviewAdmin,
@@ -16,6 +17,7 @@ import { SafeMarkdown } from '../../../components';
 import { getHostingImageUrl } from '../../../utils/imageUrl';
 import AdminStatsPreviewPanel from './AdminStatsPreviewPanel';
 import AdminReviewConfirmModal from './AdminReviewConfirmModal';
+import MonitorMultiSelectDropdown from './MonitorMultiSelectDropdown';
 
 export default function AdminHostingReviewEditor() {
   const { id } = useParams();
@@ -29,10 +31,21 @@ export default function AdminHostingReviewEditor() {
   // Providers list for create mode dropdown
   const [providers, setProviders] = useState([]);
 
+  // Provider websites (monitors) selection state
+  const [providerMonitors, setProviderMonitors] = useState([]);
+  const [monitorsLoading, setMonitorsLoading] = useState(false);
+  const [selectedMonitorIds, setSelectedMonitorIds] = useState([]);
+  const [minChecks, setMinChecks] = useState(100);
+  const [hasLoadedMonitors, setHasLoadedMonitors] = useState(false);
+
   // Live/Snapshot Stats Preview State
   const [previewStats, setPreviewStats] = useState(null);
   const [statsLoading, setStatsLoading] = useState(false);
   const [refreshingStats, setRefreshingStats] = useState(false);
+
+  const monitorsReqIdRef = useRef(0);
+  const statsReqIdRef = useRef(0);
+  const statsDebounceRef = useRef(null);
 
   // Form Fields State
   const [providerKey, setProviderKey] = useState(initialProviderKey);
@@ -311,30 +324,110 @@ export default function AdminHostingReviewEditor() {
     loadProviders();
   }, [isEditMode, initialProviderKey]);
 
-  // 2. In Create Mode: Fetch live stats preview when providerKey changes
-  const loadStatsPreview = useCallback(async (key) => {
+  // 2. Fetch live stats preview (with optional monitorIds filter)
+  const loadStatsPreview = useCallback(async (key, monitorIds = []) => {
     if (!key) return;
+    const reqId = ++statsReqIdRef.current;
     setStatsLoading(true);
     try {
-      const res = await previewAdminProviderStats(key);
+      const res = await previewAdminProviderStats(key, monitorIds);
+      if (reqId !== statsReqIdRef.current) return;
       if (res.success && res.data) {
         setPreviewStats(res.data);
         setProviderName((prev) => prev || res.data.provider?.name || '');
       }
     } catch {
+      if (reqId !== statsReqIdRef.current) return;
       // 404 or no data
       setPreviewStats(null);
     } finally {
-      setStatsLoading(false);
+      if (reqId === statsReqIdRef.current) {
+        setStatsLoading(false);
+      }
     }
   }, []);
 
+  // Clean up any pending stats preview debounce timer on unmount
   useEffect(() => {
-    // Only auto-preview live stats in create mode when a provider is picked.
-    // In edit mode, the review's saved snapshot is loaded and preserved.
-    if (!isEditMode && providerKey) {
-      loadStatsPreview(providerKey);
+    return () => {
+      if (statsDebounceRef.current) {
+        clearTimeout(statsDebounceRef.current);
+      }
+    };
+  }, []);
+
+  // Handle user changing selected websites in the dropdown
+  const handleMonitorSelectionChange = useCallback((nextIds) => {
+    setIsDirty(true);
+    setSelectedMonitorIds(nextIds);
+    setServerErrors((prev) => {
+      if (!prev.selectedMonitorIds) return prev;
+      const next = { ...prev };
+      delete next.selectedMonitorIds;
+      return next;
+    });
+
+    if (statsDebounceRef.current) {
+      clearTimeout(statsDebounceRef.current);
     }
+
+    if (!providerKey) return;
+
+    if (nextIds.length === 0) {
+      // Cancel any in-flight preview request and clear stats preview
+      statsReqIdRef.current += 1;
+      setStatsLoading(false);
+      setPreviewStats(null);
+      return;
+    }
+
+    const isAll =
+      providerMonitors.length > 0 &&
+      nextIds.length === providerMonitors.length &&
+      providerMonitors.every((m) => nextIds.includes(m.id));
+
+    statsDebounceRef.current = setTimeout(() => {
+      loadStatsPreview(providerKey, isAll ? [] : nextIds);
+    }, 250);
+  }, [providerKey, providerMonitors, loadStatsPreview]);
+
+  useEffect(() => {
+    // In create mode, load monitors (default all selected) and initial live stats whenever provider changes.
+    // In edit mode, the review's saved snapshot and selectedMonitorIds are loaded once inside loadReview.
+    if (isEditMode || !providerKey) return;
+
+    const reqId = ++monitorsReqIdRef.current;
+    setMonitorsLoading(true);
+    setHasLoadedMonitors(false);
+    setProviderMonitors([]);
+    setSelectedMonitorIds([]);
+    if (statsDebounceRef.current) clearTimeout(statsDebounceRef.current);
+
+    async function loadMonitorsAndInitialStats() {
+      try {
+        const res = await getAdminProviderMonitors(providerKey);
+        if (reqId !== monitorsReqIdRef.current) return;
+        if (res?.success && Array.isArray(res.data)) {
+          setProviderMonitors(res.data);
+          setSelectedMonitorIds(res.data.map((m) => m.id));
+          if (typeof res.minChecks === 'number') setMinChecks(res.minChecks);
+          setHasLoadedMonitors(true);
+        }
+      } catch {
+        if (reqId !== monitorsReqIdRef.current) return;
+        setProviderMonitors([]);
+        setSelectedMonitorIds([]);
+      } finally {
+        if (reqId === monitorsReqIdRef.current) {
+          setMonitorsLoading(false);
+        }
+      }
+      if (reqId === monitorsReqIdRef.current) {
+        loadStatsPreview(providerKey, []);
+      }
+    }
+
+    loadMonitorsAndInitialStats();
   }, [isEditMode, providerKey, loadStatsPreview]);
 
   // 3. In Edit Mode: Load single review
@@ -397,16 +490,44 @@ export default function AdminHostingReviewEditor() {
           }
 
           // Use the review's stored stats snapshot for the preview panel
+          const savedSelectedIds = Array.isArray(rev.selectedMonitorIds)
+            ? rev.selectedMonitorIds.map(Number).filter((n) => Number.isInteger(n) && n > 0)
+            : [];
+
           if (rev.stats) {
             setPreviewStats(rev.stats);
           } else if (rev.providerKey) {
             try {
-              const statsRes = await previewAdminProviderStats(rev.providerKey);
+              const statsRes = await previewAdminProviderStats(rev.providerKey, savedSelectedIds);
               if (statsRes?.success && statsRes?.data) {
                 setPreviewStats(statsRes.data);
               }
             } catch {
               // No live monitoring data found
+            }
+          }
+
+          // Load available monitors for this provider so admin can adjust selection in edit mode
+          if (rev.providerKey) {
+            setMonitorsLoading(true);
+            try {
+              const monRes = await getAdminProviderMonitors(rev.providerKey);
+              if (monRes?.success && Array.isArray(monRes.data)) {
+                setProviderMonitors(monRes.data);
+                if (typeof monRes.minChecks === 'number') setMinChecks(monRes.minChecks);
+                const validSet = new Set(monRes.data.map((m) => m.id));
+                if (savedSelectedIds.length > 0) {
+                  setSelectedMonitorIds(savedSelectedIds.filter((mid) => validSet.has(mid)));
+                } else {
+                  setSelectedMonitorIds(monRes.data.map((m) => m.id));
+                }
+                setHasLoadedMonitors(true);
+              }
+            } catch {
+              setProviderMonitors([]);
+              setSelectedMonitorIds(savedSelectedIds);
+            } finally {
+              setMonitorsLoading(false);
             }
           }
 
@@ -511,6 +632,15 @@ export default function AdminHostingReviewEditor() {
       payload.providerKey = providerKey.trim();
     }
 
+    // Only include selectedMonitorIds when monitors have loaded (prevents wiping saved selection on offline fetch)
+    if (hasLoadedMonitors && providerMonitors.length > 0) {
+      const isAllSelected =
+        selectedMonitorIds.length === providerMonitors.length &&
+        providerMonitors.every((m) => selectedMonitorIds.includes(m.id));
+      // Empty array means "all monitors for this provider" (dynamic)
+      payload.selectedMonitorIds = isAllSelected ? [] : selectedMonitorIds;
+    }
+
     return payload;
   };
 
@@ -531,6 +661,10 @@ export default function AdminHostingReviewEditor() {
 
     if (!isEditMode && !payload.providerKey) {
       errors.providerKey = 'Please select a monitored hosting provider';
+    }
+
+    if (hasLoadedMonitors && providerMonitors.length > 0 && selectedMonitorIds.length === 0) {
+      errors.selectedMonitorIds = 'Please select at least one website to calculate statistics';
     }
 
     if (payload.rating < 0 || payload.rating > 5) {
@@ -808,6 +942,21 @@ export default function AdminHostingReviewEditor() {
                 <span className="text-[10px] text-[var(--muted)]">Admin display name override</span>
               </div>
             </div>
+
+            {/* Website / Monitor Multi-Select Dropdown */}
+            {providerKey && (
+              <div className="pt-1">
+                <MonitorMultiSelectDropdown
+                  monitors={providerMonitors}
+                  selectedIds={selectedMonitorIds}
+                  onChange={handleMonitorSelectionChange}
+                  loading={monitorsLoading}
+                  disabled={saving}
+                  minChecks={minChecks}
+                  error={serverErrors.selectedMonitorIds}
+                />
+              </div>
+            )}
 
             {/* Review Headline Title */}
             <div>

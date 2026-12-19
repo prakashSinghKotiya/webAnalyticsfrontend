@@ -40,14 +40,21 @@ function AdminStatsPreviewPanel({
       {/* Header with Read-Only Badge */}
       <div className="flex items-center justify-between gap-3 border-b border-[var(--border)] pb-3">
         <div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
             <h2 className="font-['Outfit',sans-serif] text-sm font-bold text-[var(--text)]">
               Auto-Generated Stats
             </h2>
+            {stats?.isFiltered && (
+              <span className="rounded-full border border-[var(--cyan)]/40 bg-[var(--cyan-dim)] px-2 py-0.5 text-[9px] font-bold uppercase font-['JetBrains_Mono',monospace] text-[var(--cyan)]">
+                Filtered: {stats.monitors?.total ?? 0}/{stats.monitors?.availableTotal ?? stats.monitors?.total ?? 0}
+              </span>
+            )}
           </div>
           <p className="mt-0.5 text-[11px] text-[var(--muted-2)]">
-            Computed from uptime data — read only
+            {stats?.isFiltered
+              ? 'Computed from selected websites only — read only'
+              : 'Computed from uptime data — read only'}
           </p>
         </div>
 
@@ -167,7 +174,10 @@ function AdminStatsPreviewPanel({
               <div className="flex justify-between">
                 <span className="text-[var(--muted-2)]">Monitors Fleet:</span>
                 <span className="font-semibold text-[var(--text)]">
-                  {stats.monitors?.total || 0} ({stats.monitors?.active || 0} active)
+                  {stats.monitors?.availableTotal && stats.monitors.availableTotal > (stats.monitors?.total || 0)
+                    ? `${stats.monitors?.total || 0} of ${stats.monitors.availableTotal}`
+                    : stats.monitors?.total || 0}{' '}
+                  ({stats.monitors?.active || 0} active)
                 </span>
               </div>
               <div className="flex justify-between">

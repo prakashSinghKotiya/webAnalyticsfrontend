@@ -4,7 +4,7 @@ import { SocketProvider } from './SocketContext';
 import { ThemeProvider } from './ThemeContext';
 import { ToastProvider } from './ToastContext';
 
-const GOOGLE_CLIENT_ID ="VITE_GOOGLE_CLIENT_ID"
+const GOOGLE_CLIENT_ID =import.meta.env.VITE_GOOGLE_CLIENT_ID
 
 /**
  * AppProviders — the single place where global providers are composed.
